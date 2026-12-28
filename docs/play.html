@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power up the board</title>
+<style>body{background:#06231c;color:#eafff8;font-family:Consolas,monospace;text-align:center}#b{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:auto}button{aspect-ratio:1;border:2px solid #e0a458;border-radius:8px;background:#0b3a2e;cursor:pointer}button.on{background:#38f0d0;box-shadow:0 0 18px #38f0d0}#n{aspect-ratio:auto;padding:10px;color:#eafff8;margin-top:16px}</style>
+<h1>Power up the board</h1><p>Tap a chip to flip it and its neighbours. Light all 16.</p><div id="b"></div><p id="s" aria-live="polite"></p><button id="n">New board</button>
+<script>
+let c=[],m=0;const b=document.getElementById('b'),s=document.getElementById('s');
+function flip(i){for(let j=0;j<16;j++)if(Math.abs((i>>2)-(j>>2))+Math.abs(i%4-j%4)<2)c[j]^=1}
+function draw(){[...b.children].forEach((e,i)=>e.className=c[i]?'on':'');s.textContent=c.every(x=>x)?'Board powered in '+m+' moves!':'Moves: '+m}
+for(let i=0;i<16;i++){const e=document.createElement('button');e.setAttribute('aria-label','Chip '+(i+1));e.onclick=()=>{flip(i);m++;draw()};b.appendChild(e)}
+function start(){c=Array(16).fill(1);m=0;do{for(let k=0;k<7;k++)flip(Math.random()*16|0)}while(c.every(x=>x));draw()}
+document.getElementById('n').onclick=start;start();
+</script>
