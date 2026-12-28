@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/banner.svg" width="100%" alt="Jush-GL"></p>
 
+<p align="center"><img src="assets/space.svg" width="100%" alt="What I do"></p>
+
 ```c
 struct developer me = {
   .name   = "Jush-GL",
@@ -54,9 +56,14 @@ struct developer me = {
 
 ![](assets/divider.svg)
 
-## Play
+## Arcade
 
-**[Power up the board](https://jush-gl.github.io/JUSH-GL/play.html)**: light every chip to win.
+| Game | Goal | Play |
+|---|---|---|
+| Signal Snake | Grow by collecting charge | [Start](https://jush-gl.github.io/JUSH-GL/arcade.html#snake) |
+| Orbit Defender | Shoot falling asteroids | [Start](https://jush-gl.github.io/JUSH-GL/arcade.html#space) |
+| Byte Maze | Collect bits, dodge bugs | [Start](https://jush-gl.github.io/JUSH-GL/arcade.html#maze) |
+| Power up the board | Light every chip | [Start](https://jush-gl.github.io/JUSH-GL/play.html) |
 
 <details><summary>Quiz: which part stores charge?</summary>
 
@@ -84,18 +91,3 @@ A capacitor.
 ![Visits](https://komarev.com/ghpvc/?username=JUSH-GL&color=38f0d0&label=visitors)
 
 ![](assets/divider.svg)
-
-<!--
-**JUSH-GL/JUSH-GL** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
