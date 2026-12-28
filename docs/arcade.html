@@ -1,20 +1,20 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jush-GL Arcade</title>
-<style>body{margin:0;background:#06231c;color:#eafff8;font-family:Consolas,monospace;text-align:center}canvas{width:min(94vw,58vh);border:2px solid #e0a458;border-radius:8px;background:#041711}button{background:#0b3a2e;color:#38f0d0;border:2px solid #e0a458;border-radius:8px;padding:12px 18px;margin:4px;font:inherit;touch-action:manipulation}</style>
+<style>body{margin:0;background:#06231c;color:#eafff8;font-family:Consolas,monospace;text-align:center}canvas{width:min(94vw,58vh);border:2px solid #e0a458;border-radius:8px;background:#041711}#pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center}#pad button{font-size:24px;padding:14px 0}#pad [data-k=Up]{grid-column:2}#pad [data-k=Left]{grid-column:1}button{background:#0b3a2e;color:#38f0d0;border:2px solid #e0a458;border-radius:8px;padding:12px 18px;margin:4px;font:inherit;touch-action:manipulation}</style>
 <h2>Jush-GL Arcade</h2><div><button onclick="start('snake')">Signal Snake</button><button onclick="start('space')">Orbit Defender</button><button onclick="start('maze')">Byte Maze</button></div>
 <p id="s" aria-live="polite"></p><canvas id="c" width="300" height="300"></canvas>
-<div><button data-k="Left">◀</button><button data-k="Up">▲</button><button data-k="Down">▼</button><button data-k="Right">▶</button></div><p>Arrow keys or buttons. Orbit Defender fires automatically.</p>
+<div id="pad"><button data-k="Up">▲</button><button data-k="Left">◀</button><button data-k="Down">▼</button><button data-k="Right">▶</button></div><p>Arrow keys or buttons. After a game ends, press any arrow to restart.</p>
 <script>
-const x=c.getContext('2d'),D={Left:[-1,0],Right:[1,0],Up:[0,-1],Down:[0,1]};let G,d,q,score,t,timer,over,O;
+const x=c.getContext('2d'),D={Left:[-1,0],Right:[1,0],Up:[0,-1],Down:[0,1]};let go_,G,d,q,score,t,timer,over,O;
 const box=(p,col,z=18)=>{x.fillStyle=col;x.fillRect(p[0]*20+(20-z)/2,p[1]*20+(20-z)/2,z,z)},same=(a,b)=>a[0]==b[0]&&a[1]==b[1],rnd=()=>Math.random()*15|0;
 const M=['###############','#.............#','#.##.##.##.##.#','#.............#','#.#.###.###.#.#','#.#.........#.#','#...##.#.##...#','###....#....###','#...##.#.##...#','#.#.........#.#','#.#.###.###.#.#','#.............#','#.##.##.##.##.#','#.............#','###############'];
 const open=p=>M[p[1]][p[0]]=='.';
-function start(g){G=g;score=t=0;over='';d=g=='snake'?D.Right:[0,0];q=d;clearInterval(timer);
+function start(g){G=g;score=t=0;go_=0;over='';d=g=='snake'?D.Right:[0,0];q=d;clearInterval(timer);
 if(g=='snake')O={b:[[5,7]],f:[10,7]};
 if(g=='space')O={p:7,r:[],l:[]};
 if(g=='maze'){O={p:[1,1],e:[[13,13],[13,1]],dots:[]};M.forEach((r,j)=>[...r].forEach((v,i)=>{if(v=='.'&&i+j>2)O.dots.push([i,j])}))}
-timer=setInterval(tick,g=='maze'?190:130);draw()}
+timer=setInterval(tick,g=='maze'?260:g=='snake'?230:170);draw()}
 function end(m){over=m;clearInterval(timer)}
-function tick(){t++;
+function tick(){if(!go_)return;t++;
 if(G=='snake'){d=q;const h=[O.b[0][0]+d[0],O.b[0][1]+d[1]];if(h.some(v=>v<0||v>14)||O.b.some(p=>same(p,h)))end('Game over');else{O.b.unshift(h);if(same(h,O.f)){score++;do{O.f=[rnd(),rnd()]}while(O.b.some(p=>same(p,O.f)))}else O.b.pop()}}
 if(G=='space'){O.r.forEach(r=>{if(t%3==0)r[1]++});if(t%7==0)O.r.push([rnd(),0]);if(t%2==0)O.l.push([O.p,13]);O.l.forEach(l=>l[1]--);
 O.l=O.l.filter(l=>{const i=O.r.findIndex(r=>r[0]==l[0]&&Math.abs(r[1]-l[1])<2);if(i<0)return l[1]>=0;O.r.splice(i,1);score++;return false});if(O.r.some(r=>r[1]>=14))end('Base hit')}
@@ -27,8 +27,8 @@ function draw(){x.clearRect(0,0,300,300);
 if(G=='snake'){O.b.forEach(p=>box(p,'#38f0d0'));box(O.f,'#e0a458',12)}
 if(G=='space'){O.r.forEach(p=>box(p,'#9d7bff',16));O.l.forEach(p=>box(p,'#eafff8',4));box([O.p,14],'#38f0d0')}
 if(G=='maze'){M.forEach((r,j)=>[...r].forEach((v,i)=>v=='#'&&box([i,j],'#1d6b55')));O.dots.forEach(p=>box(p,'#eafff8',4));O.e.forEach(p=>box(p,'#9d7bff',14));box(O.p,'#38f0d0',14)}
-s.textContent=(over?over+'. ':'')+'Score: '+score}
-function press(k){const v=D[k];if(G=='space')O.p=Math.max(0,Math.min(14,O.p+v[0]));else if(G=='maze'||v[0]!=-d[0]||v[1]!=-d[1])q=v;if(!over)draw()}
+s.textContent=(over?over+'. ':'')+'Score: '+score+(go_?'':'. Press an arrow to start')}
+function press(k){if(over){start(G);return}go_=1;const v=D[k];if(G=='space')O.p=Math.max(0,Math.min(14,O.p+v[0]));else if(G=='maze'||v[0]!=-d[0]||v[1]!=-d[1])q=v;if(!over)draw()}
 onkeydown=e=>{const k=e.key.replace('Arrow','');if(D[k]){e.preventDefault();press(k)}};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
 start(location.hash.slice(1)||'snake');
